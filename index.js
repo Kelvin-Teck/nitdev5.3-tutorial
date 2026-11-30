@@ -3,6 +3,8 @@ const router = require("./routes/product.js");
 const userRouter = require("./routes/user.js");
 const sequelize = require("./config/db.js");
 require("./models/user.js");
+require("./models/product.js");
+require("./models/orders.js");
 
 const app = express();
 

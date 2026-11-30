@@ -1,7 +1,7 @@
-const express = require("express");
+﻿const express = require("express");
 
 const router = express.Router();
-const Product = require("../models/products");
+const Product = require("../models/product");
 
 const products = [
   {
@@ -215,18 +215,40 @@ router.get("/products", logger, async (req, res) => {
   }
 });
 
+const isUuid = (value) =>
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+    value,
+  );
+
+// Numeric ids are looked up in the in-memory array, UUIDs in the database.
 router.get("/product/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    const foundProduct = await Product.findOne({ where: { id: id } });
-    console.log(foundProduct);
+    if (!isUuid(id)) {
+      const foundProduct = products.find((product) => product.id == id);
+
+      if (!foundProduct) {
+        return res.status(404).json({ message: "Product not found" });
+      }
+
+      return res
+        .status(200)
+        .json({ message: "The product found successfully", foundProduct });
+    }
+
+    const foundProduct = await Product.findByPk(id);
+
+    if (!foundProduct) {
+      return res.status(404).json({ message: "Product not found" });
+    }
+
     return res
       .status(200)
       .json({ message: "The product found successfully", foundProduct });
   } catch (error) {
     return res.status(500).json({
-      message: "there was not error" + error.message,
+      message: "there was an error retrieving the product: " + error.message,
     });
   }
 });
