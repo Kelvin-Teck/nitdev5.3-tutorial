@@ -2,6 +2,7 @@
 
 const router = express.Router();
 const Product = require("../models/product");
+const { authenticate, authorize } = require("../middlewares/auth");
 
 const products = [
   {
@@ -215,45 +216,23 @@ router.get("/products", logger, async (req, res) => {
   }
 });
 
-const isUuid = (value) =>
-  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    value,
-  );
-
-// Numeric ids are looked up in the in-memory array, UUIDs in the database.
 router.get("/product/:id", async (req, res) => {
   try {
     const { id } = req.params;
 
-    if (!isUuid(id)) {
-      const foundProduct = products.find((product) => product.id == id);
-
-      if (!foundProduct) {
-        return res.status(404).json({ message: "Product not found" });
-      }
-
-      return res
-        .status(200)
-        .json({ message: "The product found successfully", foundProduct });
-    }
-
-    const foundProduct = await Product.findByPk(id);
-
-    if (!foundProduct) {
-      return res.status(404).json({ message: "Product not found" });
-    }
-
+    const foundProduct = await Product.findOne({ where: { id: id } });
+    console.log(foundProduct);
     return res
       .status(200)
       .json({ message: "The product found successfully", foundProduct });
   } catch (error) {
     return res.status(500).json({
-      message: "there was an error retrieving the product: " + error.message,
+      message: "there was not error" + error.message,
     });
   }
 });
 
-router.post("/add-product", async (req, res) => {
+router.post("/add-product", authenticate, async (req, res) => {
   try {
     const newProduct = req.body;
 
@@ -273,7 +252,7 @@ router.post("/add-product", async (req, res) => {
   }
 });
 
-router.patch("/product/:id", (req, res) => {
+router.patch("/product/:id", authenticate, (req, res) => {
   const { id } = req.params;
   const { stock } = req.body;
 
@@ -288,7 +267,7 @@ router.patch("/product/:id", (req, res) => {
     .json({ message: "product has been updated", products });
 });
 
-router.delete("/product/:id", (req, res) => {
+router.delete("/product/:id", authenticate, authorize, (req, res) => {
   const { id } = req.params;
 
   const deletedProduct = products.filter((p) => p.id != parseInt(id));
