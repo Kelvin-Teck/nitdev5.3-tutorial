@@ -8,7 +8,7 @@ It covers the two core pieces of a store: products and users (registration + log
 ```
 nitdev5.3-tutorial/
 ├── config/
-│   └── db.js          # Sequelize connection to PostgreSQL
+│   └── db.js          # Sequelize connection, reads settings from .env
 ├── models/
 │   ├── product.js     # Product table (price, stock, images, etc.)
 │   └── user.js        # User table (username, email, hashed password)
@@ -17,13 +17,14 @@ nitdev5.3-tutorial/
 │   └── user.js        # Auth endpoints (register / login)
 ├── index.js           # App entry point: mounts routers, connects to the DB
 ├── package.json
+├── .env.example       # Template for the local .env file
 └── .env               # Local secrets (git-ignored, not committed)
 ```
 
 ## How it fits together
 
 1. `index.js` starts Express, mounts both routers under `/api`, then connects
-   to PostgreSQL and creates the tables (`sequelize.sync()`) before serving requests.
+   to PostgreSQL and creates the tables (`sequelize.sync({ alter: true })`) before serving requests.
 2. A request like `GET /api/products` hits `routes/product.js`.
 3. The route uses a model from `models/` to read or write rows.
 4. The model uses the shared connection in `config/db.js` to talk to PostgreSQL.
@@ -32,7 +33,8 @@ nitdev5.3-tutorial/
 
 ```bash
 npm install
-npm run dev      # starts nodemon on http://localhost:5000
+cp .env.example .env   # then fill in your Postgres credentials
+npm run dev            # starts nodemon on http://localhost:5000
 ```
 
 Requirements:
@@ -41,8 +43,9 @@ Requirements:
 - A running PostgreSQL server
 - A database named `nitdev-5.3`
 
-> Connection settings live in `config/db.js`. Update the host, port, database
-> name and credentials there to match your local Postgres setup.
+> `config/db.js` reads its connection settings from `.env` via `dotenv`.
+> Copy `.env.example` to `.env` and adjust the values for your machine.
+> `.env` is git-ignored and must never be committed.
 
 ## API
 
