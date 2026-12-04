@@ -1,7 +1,8 @@
-const express = require("express");
+﻿const express = require("express");
 
 const router = express.Router();
-const Product = require("../models/products");
+const Product = require("../models/product");
+const { authenticate, authorize } = require("../middlewares/auth");
 
 const products = [
   {
@@ -173,13 +174,21 @@ const logger = (req, res, next) => {
   next();
 };
 
-router.get("/products/featured", logger, (req, res) => {
-  const featuredProducts = products.filter((product) => product.isFeatured);
+router.get("/products/featured", logger, async (req, res) => {
+  try {
+    const featuredProducts = await Product.findAll({
+      where: { isFeatured: true },
+    });
 
-  return res.json({
-    message: "Featured products retrieved successfully",
-    featuredProducts,
-  });
+    return res.json({
+      message: "Featured products retrieved successfully",
+      featuredProducts,
+    });
+  } catch (error) {
+    return res
+      .status(500)
+      .json({ message: "error retrieving featured products" + error.message });
+  }
 });
 
 router.get("/products", logger, async (req, res) => {
@@ -223,7 +232,7 @@ router.get("/product/:id", async (req, res) => {
   }
 });
 
-router.post("/add-product", async (req, res) => {
+router.post("/add-product", authenticate, async (req, res) => {
   try {
     const newProduct = req.body;
 
@@ -243,7 +252,7 @@ router.post("/add-product", async (req, res) => {
   }
 });
 
-router.patch("/product/:id", (req, res) => {
+router.patch("/product/:id", authenticate, (req, res) => {
   const { id } = req.params;
   const { stock } = req.body;
 
@@ -258,7 +267,7 @@ router.patch("/product/:id", (req, res) => {
     .json({ message: "product has been updated", products });
 });
 
-router.delete("/product/:id", (req, res) => {
+router.delete("/product/:id", authenticate, authorize, (req, res) => {
   const { id } = req.params;
 
   const deletedProduct = products.filter((p) => p.id != parseInt(id));
