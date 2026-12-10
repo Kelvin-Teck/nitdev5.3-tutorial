@@ -1,7 +1,8 @@
 const express = require('express')
 
 const router = express.Router();
-const Product =  require('../models/product')
+const Product =  require('../models/product');
+const { authenticate, authorize } = require('../middlewares/auth');
 
 const products = [
   {
@@ -167,7 +168,7 @@ const products = [
   },
 ];
 
-
+router.use(authenticate)
 
 const logger = (req, res, next) => {
   console.log(`${req.method} --- ${req.url} ---- ${new Date()}`);
@@ -177,7 +178,7 @@ const logger = (req, res, next) => {
 
 
 
-router.get("/products/featured", logger, async  (req, res) => {
+router.get("/products/featured",[authorize, logger], async  (req, res) => {
   const featuredProducts = await Product.findAll({where: {isFeatured: true}})
 
   return res.json({

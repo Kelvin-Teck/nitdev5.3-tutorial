@@ -1,7 +1,10 @@
 const express = require('express')
 const productRouter = require("./routes/product.js")
 const userRouter = require("./routes/user.js")
-const sequelize =  require('./config/db.js')
+const taskRouter = require('./routes/task.js')
+const sequelize = require('./config/db.js')
+const dotenv = require('dotenv')
+dotenv.config();
 
 const app = express()
 
@@ -9,8 +12,9 @@ app.use(express.json())
 
 
 
-app.use("/api/", productRouter)
-app.use("/api/", userRouter)
+app.use("/api/product", productRouter)
+app.use("/api/auth", userRouter)
+app.use('/api/task', taskRouter)
 
 
 app.listen(5000, async () => {  
