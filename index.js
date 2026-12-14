@@ -19,7 +19,7 @@ app.use('/api/task', taskRouter);
 app.listen(PORT, async () => {
   try {
     await sequelize.authenticate();
-    await sequelize.sync();
+    // await sequelize.sync();
     console.log('Database connection established successfully');
   } catch (err) {
     console.log(`There was an error connecting to the database -------- ${err.message}`);
