@@ -1,7 +1,8 @@
 const express = require("express");
 
 const router = express.Router();
-const Product = require("../models/products");
+const Product =  require('../models/product');
+const { authenticate, authorize } = require('../middlewares/auth');
 
 const products = [
   {
@@ -167,14 +168,17 @@ const products = [
   },
 ];
 
+router.use(authenticate)
+
 const logger = (req, res, next) => {
   console.log(`${req.method} --- ${req.url} ---- ${new Date()}`);
 
   next();
 };
 
-router.get("/products/featured", logger, (req, res) => {
-  const featuredProducts = products.filter((product) => product.isFeatured);
+
+router.get("/products/featured",[authorize, logger], async  (req, res) => {
+  const featuredProducts = await Product.findAll({where: {isFeatured: true}})
 
   return res.json({
     message: "Featured products retrieved successfully",
