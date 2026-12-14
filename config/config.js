@@ -3,25 +3,27 @@ dotenv.config();
 
 module.exports = {
   development: {
-    username: process.env.DATABASE_USER,
-    password: process.env.DATABASE_PASSWORD,
-    database: process.env.DATABASE_NAME,
-    host: process.env.DATABASE_HOST,
-        dialect: "postgres",
-    port: process.env.DATABASE_PORT
+    url:process.env.DB_URI,
+
   },
   test: {
     username: "root",
     password: null,
     database: "database_test",
     host: "127.0.0.1",
-    dialect: "mysql"
+    dialect: "postgres"
   },
   production: {
-    username: "root",
-    password: null,
-    database: "database_production",
-    host: "127.0.0.1",
-    dialect: "mysql"
+    url:process.env.DB_URI,
+    dialect: "postgres",
+    dialectOptions:
+    process.env.nodeEnv === "production"
+        ? {
+            ssl: {
+              require: true,
+              rejectUnauthorized: false,
+            },
+          }
+        : {},
+  },
   }
-}
